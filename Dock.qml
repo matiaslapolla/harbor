@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import qs.Commons
 import "lib/geometry.js" as Geometry
 import "lib/groups.js" as Groups
+import "lib/styles.js" as Styles
 
 // The dock for one screen: groups on the left, then the windows on this
 // monitor that belong to no group. The window is taller than the dock so
@@ -19,16 +20,19 @@ PanelWindow {
   readonly property bool pinned: root.dock.mode === "pinned"
   property bool revealed: false
   readonly property bool showDock: root.pinned || root.revealed || menu.open
+  readonly property var look: Styles.dockLook(root.dock.style)
 
   readonly property int iconSize: Style.space(Groups.dockIconSize(root.dock.size))
   readonly property int tileSize: iconSize + Style.space(14)
   readonly property bool labeled: root.dock.labels !== "off"
   readonly property int tileHeight: tileSize + (root.labeled ? Style.space(16) : 0)
   readonly property int windowTileWidth: Geometry.windowTileWidth(root.dock.labels, root.tileSize, Style.spacing.scale)
-  readonly property int dockPad: Style.space(6)
+  readonly property int dockPad: Math.round(Style.space(6) * root.look.padScale)
   readonly property int dockHeight: tileHeight + dockPad * 2
-  readonly property int bottomGap: Style.gapsOut
+  readonly property int bottomGap: root.look.flush ? 0 : Style.gapsOut
   readonly property int edgeZone: 4
+  // Pointer x inside the dock box, or -1; drives magnification.
+  readonly property real pointerX: root.dock.magnify && dockHover.hovered && !menu.open ? dockHover.point.position.x : -1
 
   readonly property var groups: root.service ? root.service.groups : []
   readonly property int activeWorkspaceId: {
@@ -108,20 +112,30 @@ PanelWindow {
       property real slide: root.showDock ? 0 : 1
       Behavior on slide { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
-      width: Math.max(root.tileSize, dockRow.implicitWidth) + root.dockPad * 2
+      width: root.look.fullWidth ? contentRoot.width : Math.max(root.tileSize, dockRow.implicitWidth) + root.dockPad * 2
       height: root.dockHeight
       x: Math.round((contentRoot.width - width) / 2)
       y: restY + (root.dockHeight + root.bottomGap) * slide
       opacity: 1 - slide
       visible: slide < 0.99
-      radius: Math.max(Style.space(14), Style.cornerRadius)
-      color: Color.popups.background
-      border.width: 1
-      border.color: Util.alpha(Color.popups.border, 0.45)
+      radius: root.look.radius === "none" ? 0
+        : root.look.radius === "full" ? height / 2
+        : Math.max(Style.space(14), Style.cornerRadius)
+      color: Util.alpha(Color.popups.background, root.look.fill)
+      readonly property color edgeColor: Util.alpha(root.look.borderColor === "accent" ? Color.accent : Color.popups.border, root.look.border)
+      border.width: root.look.edge === "all" && root.look.border > 0 ? 1 : 0
+      border.color: edgeColor
 
       Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
       HoverHandler { id: dockHover }
+
+      Rectangle {
+        visible: root.look.edge === "top" && root.look.border > 0
+        width: parent.width
+        height: 1
+        color: dockBox.edgeColor
+      }
 
       MouseArea {
         anchors.fill: parent
@@ -245,7 +259,7 @@ PanelWindow {
       width: Math.min(Style.space(360), tipLabel.implicitWidth + Style.space(16))
       height: tipLabel.implicitHeight + Style.space(10)
       x: Math.round(Math.max(Style.space(8), Math.min(contentRoot.width - width - Style.space(8), centerX - width / 2)))
-      y: dockBox.y - height - Style.space(8)
+      y: dockBox.y - height - Style.space(8) - (root.dock.magnify ? Math.round(root.iconSize * 0.5) : 0)
       radius: Style.space(6)
       color: Color.tooltip.background
       border.width: 1
@@ -304,8 +318,11 @@ PanelWindow {
       appClass: tile.win.appClass
       size: root.iconSize
       opacity: tile.minimized && !tileMouse.containsMouse ? 0.45 : 1
-      scale: tileMouse.containsMouse ? 1.08 : 1
-      Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+      transformOrigin: Item.Bottom
+      scale: root.dock.magnify
+        ? Styles.magnifyScale(root.pointerX, dockRow.x + tile.x + tile.width / 2, root.tileSize)
+        : tileMouse.containsMouse ? 1.08 : 1
+      Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
     }
 
     Text {
@@ -348,8 +365,9 @@ PanelWindow {
       visible: !tile.minimized
       anchors.horizontalCenter: parent.horizontalCenter
       anchors.bottom: parent.bottom
-      width: tile.active ? Style.space(12) : Style.space(4)
-      height: Style.space(4)
+      readonly property bool dot: root.look.indicator === "dot"
+      width: tile.active && !dot ? Style.space(12) : Style.space(dot && tile.active ? 5 : 4)
+      height: dot && tile.active ? Style.space(5) : Style.space(4)
       radius: height / 2
       color: tile.active ? Color.accent : Util.alpha(Color.foreground, 0.35)
       Behavior on width { NumberAnimation { duration: 140 } }

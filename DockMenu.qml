@@ -117,6 +117,25 @@ Rectangle {
       width: parent.width
       spacing: Style.space(10)
 
+      // Five styles do not fit beside a label, so this one stacks.
+      Column {
+        width: parent.width
+        spacing: Style.space(6)
+
+        Text {
+          text: "Style"
+          color: Color.popups.text
+          font.family: Style.font.family
+          font.pixelSize: Style.font.body
+        }
+
+        ButtonGroup {
+          options: [{ value: "island", label: "Island" }, { value: "glass", label: "Glass" }, { value: "pill", label: "Pill" }, { value: "flat", label: "Flat" }, { value: "minimal", label: "Minimal" }]
+          value: root.dock.style
+          onChanged: function(value) { root.service.setDockOption("style", value) }
+        }
+      }
+
       SettingRow {
         label: "Size"
         ButtonGroup {
@@ -149,6 +168,14 @@ Rectangle {
         ToggleSwitch {
           checked: root.dock.badges
           onToggled: root.service.setDockOption("badges", !root.dock.badges)
+        }
+      }
+
+      SettingRow {
+        label: "Magnify"
+        ToggleSwitch {
+          checked: root.dock.magnify
+          onToggled: root.service.setDockOption("magnify", !root.dock.magnify)
         }
       }
 
