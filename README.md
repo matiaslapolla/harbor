@@ -50,6 +50,7 @@ Needs Hyprland 0.56+ (Lua dispatchers) and Omarchy's Quickshell shell.
 | notch | click a card | focus that window |
 | notch | click "Empty" | focus the workspace |
 | dock window | left / middle / right | focus / close / menu |
+| dock minimized window | left / middle / right | bring to this monitor's workspace / close / menu |
 | dock group | left / right | focus its windows in turn / menu |
 | dock background, `⋯` | right / left | dock settings |
 

@@ -44,3 +44,15 @@ test("argv wraps a command for hyprctl, or is empty for no command", () => {
     ["hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "1" })'])
   assert.deepEqual(plain(D.argv("")), [])
 })
+
+test("batchArgv runs dependent dispatches in one hyprctl call", () => {
+  assert.deepEqual(plain(D.batchArgv([D.moveWindow("0xaa", 3), D.focusWindow("0xaa")])), [
+    "hyprctl", "--batch",
+    'dispatch hl.dsp.window.move({ workspace = "3", window = "address:0xaa", follow = false }) ; dispatch hl.dsp.focus({ window = "address:0xaa" })',
+  ])
+})
+
+test("batchArgv yields nothing when any command is invalid", () => {
+  assert.deepEqual(plain(D.batchArgv([D.moveWindow("0xaa", -1), D.focusWindow("0xaa")])), [])
+  assert.deepEqual(plain(D.batchArgv([])), [])
+})

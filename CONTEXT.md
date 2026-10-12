@@ -21,6 +21,11 @@ windows on that monitor (or only its active workspace, by **scope**) and
 every group. Its **dock options** are edited from the dock's own settings
 menu.
 
+**Minimized window** — a window parked on the `special:minimized` workspace
+(the minimize button of a title bar puts it there). Every dock lists it,
+dimmed, after the other windows; a click brings it back to that dock's active
+workspace.
+
 **Group** — a named set of windows the user builds by hand. A group lives
 until the user deletes it, even when it has no members. Members are window
 addresses, so membership does not survive a logout.

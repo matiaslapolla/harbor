@@ -53,16 +53,13 @@ Item {
     return list
   }
 
-  // Windows on regular workspaces. A string only notifies when its value
-  // changes, so dock tiles survive events that do not touch them.
-  readonly property string windowsJson: {
-    var _ = root.revision
+  function windowEntries(keep) {
     var values = Hyprland.toplevels.values
     var list = []
     for (var i = 0; i < values.length; i++) {
       var t = values[i]
       var address = Dispatch.normalizeAddress(t.address)
-      if (!address || !t.workspace || t.workspace.id <= 0) continue
+      if (!address || !t.workspace || !keep(t.workspace)) continue
       var ipc = t.lastIpcObject || {}
       list.push({
         address: address,
@@ -73,9 +70,23 @@ Item {
       })
     }
     list.sort(function(a, b) { return a.workspaceId - b.workspaceId || (a.address < b.address ? -1 : 1) })
-    return JSON.stringify(list)
+    return list
+  }
+
+  // Windows on regular workspaces. A string only notifies when its value
+  // changes, so dock tiles survive events that do not touch them.
+  readonly property string windowsJson: {
+    var _ = root.revision
+    return JSON.stringify(root.windowEntries(function(ws) { return ws.id > 0 }))
   }
   readonly property var windows: JSON.parse(root.windowsJson)
+
+  // Windows parked on the minimized special workspace (desktop mode's minimize button).
+  readonly property string minimizedJson: {
+    var _ = root.revision
+    return JSON.stringify(root.windowEntries(function(ws) { return ws.name === Dispatch.minimizedWorkspace }))
+  }
+  readonly property var minimizedWindows: JSON.parse(root.minimizedJson)
 
   readonly property var groups: root.store.groups
   readonly property var dock: root.store.dock
@@ -119,6 +130,11 @@ Item {
   function focusWindow(address) { root.dispatch(Dispatch.focusWindow(address)) }
   function closeWindow(address) { root.dispatch(Dispatch.closeWindow(address)) }
   function moveWindow(address, workspaceId) { root.dispatch(Dispatch.moveWindow(address, workspaceId)) }
+
+  function restoreWindow(address, workspaceId) {
+    var argv = Dispatch.batchArgv([Dispatch.moveWindow(address, workspaceId), Dispatch.focusWindow(address)])
+    if (argv.length) Quickshell.execDetached(argv)
+  }
 
   function moveGroup(id, workspaceId) {
     var group = root.groupFor(id)

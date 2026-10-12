@@ -47,6 +47,9 @@ PanelWindow {
     })
   }
 
+  // Minimized windows show on every dock; a click brings one to this monitor.
+  readonly property var minimizedWindows: root.service ? root.service.minimizedWindows : []
+
   anchors { bottom: true; left: true; right: true }
   implicitHeight: root.dockHeight + root.bottomGap + Style.space(460)
   exclusionMode: ExclusionMode.Normal
@@ -157,8 +160,26 @@ PanelWindow {
           }
         }
 
+        Rectangle {
+          visible: root.minimizedWindows.length > 0 && (root.groups.length > 0 || root.looseWindows.length > 0)
+          width: 1
+          height: root.iconSize
+          anchors.verticalCenter: parent.verticalCenter
+          color: Util.alpha(Color.foreground, 0.18)
+        }
+
+        Repeater {
+          model: root.minimizedWindows
+
+          WindowTile {
+            required property var modelData
+            win: modelData
+            minimized: true
+          }
+        }
+
         Text {
-          visible: root.groups.length === 0 && root.looseWindows.length === 0
+          visible: root.groups.length === 0 && root.looseWindows.length === 0 && root.minimizedWindows.length === 0
           height: root.tileHeight
           verticalAlignment: Text.AlignVCenter
           leftPadding: Style.space(10)
@@ -263,6 +284,7 @@ PanelWindow {
   component WindowTile: Item {
     id: tile
     property var win: null
+    property bool minimized: false
     readonly property bool active: root.service && tile.win.address === root.service.activeAddress
     readonly property string tip: tile.win.title || tile.win.appClass
 
@@ -281,6 +303,7 @@ PanelWindow {
       y: Math.round((root.tileSize - root.iconSize) / 2) - Style.space(2)
       appClass: tile.win.appClass
       size: root.iconSize
+      opacity: tile.minimized && !tileMouse.containsMouse ? 0.45 : 1
       scale: tileMouse.containsMouse ? 1.08 : 1
       Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
     }
@@ -299,7 +322,7 @@ PanelWindow {
     }
 
     Rectangle {
-      visible: root.dock.badges
+      visible: root.dock.badges && !tile.minimized
       anchors.left: tileIcon.right
       anchors.leftMargin: -width * 0.6
       anchors.top: parent.top
@@ -322,6 +345,7 @@ PanelWindow {
     }
 
     Rectangle {
+      visible: !tile.minimized
       anchors.horizontalCenter: parent.horizontalCenter
       anchors.bottom: parent.bottom
       width: tile.active ? Style.space(12) : Style.space(4)
@@ -339,7 +363,8 @@ PanelWindow {
       cursorShape: Qt.PointingHandCursor
       onContainsMouseChanged: containsMouse ? root.showTip(tile) : root.hideTip(tile)
       onClicked: function(mouse) {
-        if (mouse.button === Qt.LeftButton) root.service.focusWindow(tile.win.address)
+        if (mouse.button === Qt.LeftButton && tile.minimized) root.service.restoreWindow(tile.win.address, root.activeWorkspaceId)
+        else if (mouse.button === Qt.LeftButton) root.service.focusWindow(tile.win.address)
         else if (mouse.button === Qt.MiddleButton) root.service.closeWindow(tile.win.address)
         else root.openMenu("window", tile.win.address, tile)
       }
