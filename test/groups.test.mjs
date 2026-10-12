@@ -107,7 +107,7 @@ test("parse drops malformed groups and members but keeps valid ones", () => {
 
 test("emptyState carries the dock defaults", () => {
   assert.deepEqual(plain(G.emptyState().dock),
-    { mode: "pinned", size: "m", labels: "off", badges: true, scope: "monitor" })
+    { mode: "pinned", size: "m", labels: "off", badges: true, scope: "monitor", style: "island", magnify: false })
 })
 
 test("setDockOption sets each option to a valid value", () => {
@@ -117,6 +117,8 @@ test("setDockOption sets each option to a valid value", () => {
   assert.equal(G.setDockOption(state, "labels", "app").dock.labels, "app")
   assert.equal(G.setDockOption(state, "badges", false).dock.badges, false)
   assert.equal(G.setDockOption(state, "scope", "workspace").dock.scope, "workspace")
+  assert.equal(G.setDockOption(state, "style", "glass").dock.style, "glass")
+  assert.equal(G.setDockOption(state, "magnify", true).dock.magnify, true)
 })
 
 test("setDockOption keeps the other options and does not mutate the input", () => {
@@ -130,6 +132,7 @@ test("setDockOption accepts booleans given as strings, as IPC sends them", () =>
   const state = G.emptyState()
   assert.equal(G.setDockOption(state, "badges", "false").dock.badges, false)
   assert.equal(G.setDockOption(G.setDockOption(state, "badges", false), "badges", "true").dock.badges, true)
+  assert.equal(G.setDockOption(state, "magnify", "true").dock.magnify, true)
 })
 
 test("setDockOption ignores an unknown key, an invalid value or no change", () => {
@@ -141,6 +144,8 @@ test("setDockOption ignores an unknown key, an invalid value or no change", () =
   assert.equal(G.setDockOption(state, "mode", "floating"), state)
   assert.equal(G.setDockOption(state, "labels", "both"), state)
   assert.equal(G.setDockOption(state, "scope", "everywhere"), state)
+  assert.equal(G.setDockOption(state, "style", "neon"), state)
+  assert.equal(G.setDockOption(state, "magnify", "maybe"), state)
 })
 
 test("dockIconSize maps each size to icon pixels", () => {
@@ -149,10 +154,10 @@ test("dockIconSize maps each size to icon pixels", () => {
 
 test("parse fills missing dock options from the defaults (a v1 file)", () => {
   const state = plain(G.parse(JSON.stringify({ dock: { mode: "autohide" }, groups: [] })))
-  assert.deepEqual(state.dock, { mode: "autohide", size: "m", labels: "off", badges: true, scope: "monitor" })
+  assert.deepEqual(state.dock, { mode: "autohide", size: "m", labels: "off", badges: true, scope: "monitor", style: "island", magnify: false })
 })
 
 test("parse replaces only the invalid dock options", () => {
-  const text = JSON.stringify({ dock: { mode: "sideways", size: "l", labels: 3, badges: "no", scope: "galaxy" } })
-  assert.deepEqual(plain(G.parse(text)).dock, { mode: "pinned", size: "l", labels: "off", badges: true, scope: "monitor" })
+  const text = JSON.stringify({ dock: { mode: "sideways", size: "l", labels: 3, badges: "no", scope: "galaxy", style: "neon", magnify: "yes" } })
+  assert.deepEqual(plain(G.parse(text)).dock, { mode: "pinned", size: "l", labels: "off", badges: true, scope: "monitor", style: "island", magnify: false })
 })
