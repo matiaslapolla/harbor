@@ -32,3 +32,10 @@ addresses, so membership does not survive a logout.
 
 **Move** — sending a window, or every member of a group, to a workspace with
 `follow = false`: the user stays where they are.
+
+**Dock style** — the look of the dock: Island, Glass, Pill, Flat or Minimal.
+A style sets shape, opacity, borders and the active indicator; the colors
+always come from the Omarchy theme.
+
+**Magnification** — the optional macOS-style growth of dock icons near the
+pointer. It is independent of the dock style.
