@@ -29,6 +29,10 @@ PanelWindow {
   readonly property int windowTileWidth: Geometry.windowTileWidth(root.dock.labels, root.tileSize, Style.spacing.scale)
   readonly property int dockPad: Math.round(Style.space(6) * root.look.padScale)
   readonly property int dockHeight: tileHeight + dockPad * 2
+  // A capsule's ends curve inward, so its sides are padded to keep the
+  // tiles' rounded corners (radius 10) inside the curve.
+  readonly property int dockPadX: root.look.radius === "full"
+    ? Math.max(root.dockPad, Math.round(root.dockHeight / 2 - Style.space(10))) : root.dockPad
   readonly property int bottomGap: root.look.flush ? 0 : Style.gapsOut
   readonly property int edgeZone: 4
   // Pointer x inside the dock box, or -1; drives magnification.
@@ -68,7 +72,7 @@ PanelWindow {
   function openMenu(kind, key, tile) {
     // The settings menu stays open while the dock resizes, so it tracks the ⋯ tile.
     if (kind === "dock") menu.anchorX = Qt.binding(function() {
-      return dockBox.x + dockBox.width - root.dockPad - settingsTile.width / 2
+      return dockBox.x + dockRow.x + settingsTile.x + settingsTile.width / 2
     })
     else menu.anchorX = contentRoot.mapFromItem(tile, tile.width / 2, 0).x
     menu.show(kind, key)
@@ -112,7 +116,7 @@ PanelWindow {
       property real slide: root.showDock ? 0 : 1
       Behavior on slide { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
-      width: root.look.fullWidth ? contentRoot.width : Math.max(root.tileSize, dockRow.implicitWidth) + root.dockPad * 2
+      width: root.look.fullWidth ? contentRoot.width : Math.max(root.tileSize, dockRow.implicitWidth) + root.dockPadX * 2
       height: root.dockHeight
       x: Math.round((contentRoot.width - width) / 2)
       y: restY + (root.dockHeight + root.bottomGap) * slide
@@ -121,7 +125,7 @@ PanelWindow {
       radius: root.look.radius === "none" ? 0
         : root.look.radius === "full" ? height / 2
         : Math.max(Style.space(14), Style.cornerRadius)
-      color: Util.alpha(Color.popups.background, root.look.fill)
+      color: Util.alpha(Color.popups.background, Color.popups.background.a * root.look.fill)
       readonly property color edgeColor: Util.alpha(root.look.borderColor === "accent" ? Color.accent : Color.popups.border, root.look.border)
       border.width: root.look.edge === "all" && root.look.border > 0 ? 1 : 0
       border.color: edgeColor
@@ -259,7 +263,7 @@ PanelWindow {
       width: Math.min(Style.space(360), tipLabel.implicitWidth + Style.space(16))
       height: tipLabel.implicitHeight + Style.space(10)
       x: Math.round(Math.max(Style.space(8), Math.min(contentRoot.width - width - Style.space(8), centerX - width / 2)))
-      y: dockBox.y - height - Style.space(8) - (root.dock.magnify ? Math.round(root.iconSize * 0.5) : 0)
+      y: dockBox.y - height - Style.space(8) - (root.dock.magnify ? Math.round(root.iconSize * Styles.MAGNIFY_MAX) : 0)
       radius: Style.space(6)
       color: Color.tooltip.background
       border.width: 1
@@ -318,11 +322,11 @@ PanelWindow {
       appClass: tile.win.appClass
       size: root.iconSize
       opacity: tile.minimized && !tileMouse.containsMouse ? 0.45 : 1
-      transformOrigin: Item.Bottom
+      transformOrigin: root.dock.magnify ? Item.Bottom : Item.Center
       scale: root.dock.magnify
-        ? Styles.magnifyScale(root.pointerX, dockRow.x + tile.x + tile.width / 2, root.tileSize)
+        ? Styles.magnifyScale(root.pointerX, dockRow.x + tile.x + tile.width / 2, tile.width + dockRow.spacing)
         : tileMouse.containsMouse ? 1.08 : 1
-      Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
+      Behavior on scale { NumberAnimation { duration: root.dock.magnify ? 90 : 120; easing.type: Easing.OutCubic } }
     }
 
     Text {
@@ -341,9 +345,11 @@ PanelWindow {
     Rectangle {
       visible: root.dock.badges && !tile.minimized
       anchors.left: tileIcon.right
-      anchors.leftMargin: -width * 0.6
+      // Anchors ignore the icon's scale; with magnify the icon grows from its bottom edge.
+      readonly property real grow: root.dock.magnify ? tileIcon.scale - 1 : 0
+      anchors.leftMargin: -width * 0.6 + grow * tileIcon.width / 2
       anchors.top: parent.top
-      anchors.topMargin: Style.space(2)
+      anchors.topMargin: Style.space(2) - grow * tileIcon.height
       width: Math.max(height, badgeLabel.implicitWidth + Style.space(6))
       height: Style.space(15)
       radius: height / 2
@@ -366,8 +372,9 @@ PanelWindow {
       anchors.horizontalCenter: parent.horizontalCenter
       anchors.bottom: parent.bottom
       readonly property bool dot: root.look.indicator === "dot"
-      width: tile.active && !dot ? Style.space(12) : Style.space(dot && tile.active ? 5 : 4)
-      height: dot && tile.active ? Style.space(5) : Style.space(4)
+      readonly property int thickness: Style.space(dot && tile.active ? 5 : 4)
+      width: tile.active && !dot ? Style.space(12) : thickness
+      height: thickness
       radius: height / 2
       color: tile.active ? Color.accent : Util.alpha(Color.foreground, 0.35)
       Behavior on width { NumberAnimation { duration: 140 } }
