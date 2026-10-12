@@ -91,8 +91,12 @@ The dock settings menu changes these, and they are saved with the groups in
 | Show | `scope` | `monitor` (every window on it), `workspace` (its active one) | `monitor` |
 | Workspace badges | `badges` | `true`, `false` | `true` |
 | Auto-hide | `mode` | `pinned` (reserves space), `autohide` (slides in at the bottom edge) | `pinned` |
+| Style | `style` | `island`, `glass` (translucent, accent border), `pill`, `flat` (full width, on the edge), `minimal` (icons only) | `island` |
+| Magnify | `magnify` | `true`, `false` (icons near the pointer grow) | `false` |
 
-Groups always show, whatever `scope` says.
+Groups always show, whatever `scope` says. Every style takes its colors from
+the Omarchy theme. Glass adds no blur of its own: a blur provider such as True
+Glass can target the `harbor-dock` layer namespace.
 
 ## IPC
 
