@@ -2,7 +2,7 @@ import { test } from "node:test"
 import assert from "node:assert/strict"
 import { load, plain } from "./load.mjs"
 
-const { bankFor, labelFor, labelOf, neighbour, banksByMonitor, BANK_SIZE } = load("banks")
+const { bankFor, labelFor, neighbour, BANK_SIZE } = load("banks")
 
 const workspaces = [
   { id: 12, monitor: "HDMI-A-1" },
@@ -47,22 +47,6 @@ test("neighbour steps through the bank and wraps", () => {
   assert.equal(neighbour(bank, 1, -1), 2)
   assert.equal(neighbour(bank, 99, 1), 1)
   assert.equal(neighbour([], 1, 1), -1)
-})
-
-test("banksByMonitor puts the given monitor first, then the rest by name", () => {
-  const banks = plain(banksByMonitor(workspaces, "HDMI-A-1", 10))
-  assert.deepEqual(banks.map((b) => b.monitor), ["HDMI-A-1", "DP-1"])
-  assert.deepEqual(banks[0].slots.map((s) => s.id), [11, 12])
-})
-
-test("labelOf finds a workspace's label inside its own bank", () => {
-  assert.equal(labelOf(workspaces, 12), "2")
-  assert.equal(labelOf(workspaces, 1), "1")
-})
-
-test("labelOf falls back to the id for a workspace outside any bank", () => {
-  assert.equal(labelOf(workspaces, 3), "3")
-  assert.equal(labelOf(workspaces, 42), "42")
 })
 
 test("BANK_SIZE matches the number keys", () => {

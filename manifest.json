@@ -2,17 +2,15 @@
   "schemaVersion": 1,
   "id": "matiaslapolla.harbor",
   "name": "harbor",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": "Matias Lapolla",
   "license": "MIT",
-  "description": "Workspace numbers per monitor bank with a notch of window cards for each workspace, plus a bottom dock that groups open windows and moves them between workspaces.",
+  "description": "Workspace numbers per monitor bank with a notch of window cards for each workspace.",
   "kinds": [
-    "bar-widget",
-    "service"
+    "bar-widget"
   ],
   "entryPoints": {
-    "barWidget": "BarWidget.qml",
-    "service": "Service.qml"
+    "barWidget": "BarWidget.qml"
   },
   "barWidget": {
     "displayName": "harbor",

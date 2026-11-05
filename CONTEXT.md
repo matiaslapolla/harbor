@@ -15,20 +15,3 @@ monitor.
 bar while the pointer rests on a strip button. It shows the **card row**:
 one fixed-width **card** per window on that workspace (live capture, icon,
 title), scrolled sideways by dragging.
-
-**Dock** — the surface at the bottom edge of each monitor. It lists the
-windows on that monitor (or only its active workspace, by **scope**) and
-every group. Its **dock options** are edited from the dock's own settings
-menu.
-
-**Minimized window** — a window parked on the `special:minimized` workspace
-(the minimize button of a title bar puts it there). Every dock lists it,
-dimmed, after the other windows; a click brings it back to that dock's active
-workspace.
-
-**Group** — a named set of windows the user builds by hand. A group lives
-until the user deletes it, even when it has no members. Members are window
-addresses, so membership does not survive a logout.
-
-**Move** — sending a window, or every member of a group, to a workspace with
-`follow = false`: the user stays where they are.

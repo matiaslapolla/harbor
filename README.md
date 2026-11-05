@@ -1,6 +1,6 @@
 # harbor
 
-Workspaces, a notch and a dock for the [Omarchy](https://omarchy.org) shell,
+Workspaces and a notch for the [Omarchy](https://omarchy.org) shell,
 built for setups where each monitor owns its own bank of workspaces
 ([split-monitor-workspaces](https://github.com/zjeffer/split-monitor-workspaces)).
 
@@ -12,17 +12,12 @@ built for setups where each monitor owns its own bank of workspaces
   same width, with a live capture, the app icon and the window title. Drag
   the row (or use the wheel) when there are more cards than fit. Slide along
   the numbers and the notch follows.
-- **Dock.** A dock at the bottom of each monitor lists its windows. You can
-  put windows into named groups by hand. Right-click any window or group to
-  move it to a workspace on any monitor, without your focus going with it.
-  Right-click the dock itself (or click `⋯`) to change its size, labels and
-  more.
 
 Each monitor's bank comes from Hyprland, so a single-monitor setup works too:
 the strip then shows that monitor's workspaces. A bank only holds workspaces
 that exist. Without persistent workspaces (`enable_persistent_workspaces` in
-split-monitor-workspaces), an empty workspace does not show in the strip or
-in the move grid, and the numbers after it shift down.
+split-monitor-workspaces), an empty workspace does not show in the strip, and
+the numbers after it shift down.
 
 ## Install
 
@@ -49,20 +44,6 @@ Needs Hyprland 0.56+ (Lua dispatchers) and Omarchy's Quickshell shell.
 | notch | drag sideways, or scroll | scroll the cards |
 | notch | click a card | focus that window |
 | notch | click "Empty" | focus the workspace |
-| dock window | left / middle / right | focus / close / menu |
-| dock minimized window | left / middle / right | bring to this monitor's workspace / close / menu |
-| dock group | left / right | focus its windows in turn / menu |
-| dock background, `⋯` | right / left | dock settings |
-
-The window menu has a **Move to** grid with one row per monitor, **Add to
-group** (an existing group or a new one, named inline) and **Remove from**
-for each group the window is in. It also has **Close window**. The group menu
-has **Move all to**, **Rename** and **Delete group**. Deleting a group does
-not close its windows. Escape or a click outside closes the menu.
-
-Groups hold window addresses, so they persist across shell restarts but not
-across logouts. When a window closes, it leaves its groups. An empty group
-stays until you delete it.
 
 ## Settings
 
@@ -80,36 +61,6 @@ The strip and notch settings go under the widget's entry in
 | `livePreview` | `true` | live window captures in the cards; `false` draws app icons |
 | `cardWidth` | `220` | width of each card in pixels |
 | `visibleCards` | `3` | cards shown before the row scrolls |
-
-The dock settings menu changes these, and they are saved with the groups in
-`~/.local/state/omarchy/settings/harbor.json`:
-
-| Option | Key | Values | Default |
-|---|---|---|---|
-| Size | `size` | `s`, `m`, `l`, `xl` | `m` |
-| Labels | `labels` | `off`, `app` (app name), `title` (window title) | `off` |
-| Show | `scope` | `monitor` (every window on it), `workspace` (its active one) | `monitor` |
-| Workspace badges | `badges` | `true`, `false` | `true` |
-| Auto-hide | `mode` | `pinned` (reserves space), `autohide` (slides in at the bottom edge) | `pinned` |
-
-Groups always show, whatever `scope` says.
-
-## IPC
-
-```sh
-omarchy-shell harbor setDock mode autohide   # any key from the table above
-omarchy-shell harbor windows                 # JSON: address, appClass, title, workspaceId, monitor
-omarchy-shell harbor groups                  # JSON
-omarchy-shell harbor createGroup "Deep work" 0x5f66716c0530   # prints the new id
-omarchy-shell harbor addToGroup g1 0x5f66708cf1f0
-omarchy-shell harbor removeFromGroup g1 0x5f66708cf1f0
-omarchy-shell harbor renameGroup g1 "Focus"
-omarchy-shell harbor moveGroup g1 3
-omarchy-shell harbor moveWindow 0x5f66708cf1f0 12
-omarchy-shell harbor deleteGroup g1
-```
-
-Workspace arguments are Hyprland workspace ids (12 is `2` on the second bank).
 
 ## Windows off screen
 
@@ -130,5 +81,5 @@ with a pill.
 make check   # manifest validation, qmllint syntax gate, node --test over lib/
 ```
 
-Banks, groups and dock options, dispatch strings and card geometry are plain JavaScript in
-`lib/`, with tests in `test/`. The QML files only wire them to Quickshell.
+Banks, dispatch strings and card geometry are plain JavaScript in `lib/`, with
+tests in `test/`. The QML files only wire them to Quickshell.
